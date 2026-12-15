@@ -50,6 +50,20 @@ MOPS 公告以雜湊式 `article_id` 去重，同公司、同日、同主旨會�
 
 ## 怎麼跑
 
+### 只想看前端：用 Docker，一行
+
+只需要 [Docker](https://www.docker.com/products/docker-desktop/)，不用裝 Node、Python，也不用任何金鑰：
+
+```bash
+docker compose up --build -d frontend
+```
+
+打開 http://127.0.0.1:8080 。資料來自團隊部署在 Cloud Run 的只讀 API。
+要接本機的 `api` 容器時，先設 `BACKEND_ORIGIN=http://api:8000`；
+8080 被占用時，用 `FRONTEND_PORT` 換一個埠。停止：`docker compose down`。
+
+### 開發環境
+
 需要 [uv](https://docs.astral.sh/uv/)（Python 3.12）與 Node 20+。
 
 ```bash

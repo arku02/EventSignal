@@ -96,6 +96,19 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  # ── ① 前端：nginx 提供靜態檔，/api/* 轉給 BACKEND_ORIGIN ────────────────
+  # 不需要 .env，可以單獨啟動：docker compose up --build frontend
+  # 預設接線上 Cloud Run API；要接本機 api 容器時設 BACKEND_ORIGIN=http://api:8000
+  frontend:
+    build:
+      context: ./frontend
+    image: justmarket-frontend:local
+    environment:
+      BACKEND_ORIGIN: ${BACKEND_ORIGIN:-https://eventsignal-api-894746398367.asia-southeast1.run.app}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    restart: unless-stopped
+
   # ── ④ 處理層：三條每日 flow 的 runner ───────────────────────────────────
   prefect-runner:
     build:

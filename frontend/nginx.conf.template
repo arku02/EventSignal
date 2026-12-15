@@ -1,0 +1,37 @@
+# ${BACKEND_ORIGIN} 由 nginx 官方映像檔在啟動時用 envsubst 替換。
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # 等同 vite.config.ts 的 dev proxy：/api/* 原樣轉給後端。
+    location /api/ {
+        proxy_pass ${BACKEND_ORIGIN};
+        # Cloud Run 依 Host / SNI 分流，必須帶後端自己的主機名，不能帶 localhost。
+        proxy_set_header Host $proxy_host;
+        proxy_ssl_server_name on;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Cloud Run 冷啟動可能要十幾秒
+        proxy_read_timeout 60s;
+    }
+
+    # 路由走 hash（#event-xxx），所以只有 / 這一頁；其他路徑一律回 index.html。
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # vite build 產出的檔名帶 hash，可以長期快取；index.html 不快取，確保拿到新版。
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+}
