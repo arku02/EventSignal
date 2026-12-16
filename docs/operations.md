@@ -55,11 +55,14 @@ FinMind 盤後資料偶爾延遲。批次是冪等的，所以「沒有新日期
 ## 容器
 
 ```bash
-docker compose up -d
+docker compose --profile backend up -d
 ```
 
-起 `api`（8000）、`prefect-runner`（GPU）、以及 Prefect 的 server / services / db / redis。
-Prefect UI 在 http://localhost:4200。
+起 `api`（8000）、`prefect-runner`（GPU）、以及 Prefect 的 server / services / db / redis，
+另外加上 `frontend`（8080）。需要根目錄的 `.env`。Prefect UI 在 http://localhost:4200。
+也可以用 `scripts/stack.ps1`，它已經帶上 `--profile backend`。
+
+不加 `--profile backend` 的 `docker compose up -d` 只會起 `frontend`，不需要 `.env`。
 
 ⚠️ `prefect-db` 存的是排程 metadata，不是應用資料。應用資料一律在 Neon。
 

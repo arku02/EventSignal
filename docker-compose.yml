@@ -1,5 +1,10 @@
 name: justmarket
 
+# 三種啟動方式：
+#   docker compose up -d                      → 只起 frontend（不需要 .env）
+#   docker compose --profile backend up -d    → 再加 api、prefect-runner、Prefect 控制面（需要 .env）
+#   docker compose --profile manual run ...   → crawler／spider-forge，手動單次執行
+
 x-prefect-database-url: &prefect-database-url
   PREFECT_API_DATABASE_CONNECTION_URL: >-
     postgresql+asyncpg://prefect:${PREFECT_DB_PASSWORD:-prefect-local-only}@prefect-db:5432/prefect
@@ -12,6 +17,7 @@ x-prefect-database-url: &prefect-database-url
 services:
   # ── Prefect 自架控制面。存的是排程 metadata，不是應用資料（應用資料在 Neon）──
   prefect-db:
+    profiles: ["backend"]
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: prefect
@@ -27,6 +33,7 @@ services:
     restart: unless-stopped
 
   prefect-redis:
+    profiles: ["backend"]
     image: redis:7-alpine
     volumes:
       - prefect-redis-data:/data
@@ -38,6 +45,7 @@ services:
     restart: unless-stopped
 
   prefect-server:
+    profiles: ["backend"]
     image: prefecthq/prefect:3.8.0-python3.12
     command: ["prefect", "server", "start", "--no-services"]
     environment:
@@ -64,6 +72,7 @@ services:
     restart: unless-stopped
 
   prefect-services:
+    profiles: ["backend"]
     image: prefecthq/prefect:3.8.0-python3.12
     command: ["prefect", "server", "services", "start"]
     environment:
@@ -75,6 +84,7 @@ services:
 
   # ── ② API 層 ────────────────────────────────────────────────────────────
   api:
+    profiles: ["backend"]
     build:
       context: .
       dockerfile: Dockerfile
@@ -97,7 +107,7 @@ services:
     restart: unless-stopped
 
   # ── ① 前端：nginx 提供靜態檔，/api/* 轉給 BACKEND_ORIGIN ────────────────
-  # 不需要 .env，可以單獨啟動：docker compose up --build frontend
+  # 唯一不屬於任何 profile 的服務：`docker compose up` 只會起它，不需要 .env。
   # 預設接線上 Cloud Run API；要接本機 api 容器時設 BACKEND_ORIGIN=http://api:8000
   frontend:
     build:
@@ -111,6 +121,7 @@ services:
 
   # ── ④ 處理層：三條每日 flow 的 runner ───────────────────────────────────
   prefect-runner:
+    profiles: ["backend"]
     build:
       context: .
       dockerfile: Dockerfile
