@@ -23,8 +23,7 @@ if (($env:PATH -split ";") -notcontains $dockerDir) {
     # Docker credential helper 與 CLI 在同一目錄；只影響本 script 程序。
     $env:PATH = "$dockerDir;$env:PATH"
 }
-# --profile backend：api、prefect-runner 與 Prefect 控制面都在這個 profile，不加的話 up 只會起前端。
-$composeArgs = @("compose", "--project-directory", $workspaceRoot, "-f", (Join-Path $workspaceRoot "docker-compose.yml"), "--profile", "backend")
+$composeArgs = @("compose", "--project-directory", $workspaceRoot, "-f", (Join-Path $workspaceRoot "docker-compose.yml"))
 
 Push-Location $workspaceRoot
 try {

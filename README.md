@@ -55,15 +55,12 @@ MOPS 公告以雜湊式 `article_id` 去重，同公司、同日、同主旨會�
 只需要 [Docker](https://www.docker.com/products/docker-desktop/)，不用裝 Node、Python，也不用任何金鑰：
 
 ```bash
-docker compose up --build -d
+docker compose up --build -d frontend
 ```
 
 打開 http://127.0.0.1:8080 。資料來自團隊部署在 Cloud Run 的只讀 API。
-之後再開只要 `docker compose up -d`（程式碼有更新才需要 `--build`）。
+要接本機的 `api` 容器時，先設 `BACKEND_ORIGIN=http://api:8000`；
 8080 被占用時，用 `FRONTEND_PORT` 換一個埠。停止：`docker compose down`。
-
-有 `.env` 的話，`docker compose --profile backend up -d` 會再起 `api`、每日管線與 Prefect，
-見 [`docs/operations.md`](docs/operations.md#容器)。前端要改接本機 `api` 時，先設 `BACKEND_ORIGIN=http://api:8000`。
 
 ### 開發環境
 
